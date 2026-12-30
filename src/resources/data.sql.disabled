@@ -1,0 +1,12 @@
+INSERT INTO app_role (role_name) VALUES ('ADMIN');
+INSERT INTO app_role (role_name) VALUES ('CUSTOMER');
+INSERT INTO app_role (role_name) VALUES ('VENDOR');
+
+INSERT INTO customer (first_name, last_name, email, phone, created_at)
+VALUES ('Alex', 'Tremblay', 'alex@example.com', '514-555-0101', CURRENT_TIMESTAMP);
+
+INSERT INTO vendor (vendor_name, contact_name, email, phone, is_active, created_at)
+VALUES ('Montreal Tech Supply', 'Marc Roy', 'vendor@example.com', '514-555-0199', TRUE, CURRENT_TIMESTAMP);
+
+INSERT INTO product (vendorid, sku, product_name, description, price, quantity, product_status, created_at, updated_at)
+VALUES (1, 'SKU-1001', 'Wireless Mechanical Keyboard', 'Compact RGB mechanical keyboard', 100.00, 10, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
