@@ -2,11 +2,14 @@ package com.example.ecommerce.controller;
 
 import com.example.ecommerce.dto.auth.AuthResponse;
 import com.example.ecommerce.dto.auth.RegisterRequest;
+import com.example.ecommerce.model.AppUser;
+import com.example.ecommerce.repository.AppUserRepository;
 import com.example.ecommerce.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,12 +17,16 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final AppUserRepository userRepository;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            AppUserRepository userRepository) {
+
         this.authService = authService;
+        this.userRepository = userRepository;
     }
 
-    // Only administrators can register customer accounts.
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
@@ -28,19 +35,21 @@ public class AuthController {
 
         String username = authService.registerCustomer(request);
 
-        return new AuthResponse(
-                "Customer account registered successfully",
-                username
-        );
+        return new AuthResponse("Customer account registered successfully", username);
     }
 
-    // Authenticated users can retrieve their own username.
     @GetMapping("/me")
+    @Transactional(readOnly = true)
     public AuthResponse currentUser(Authentication authentication) {
 
-        return new AuthResponse(
-                "Authenticated successfully",
-                authentication.getName()
-        );
+        AppUser account = userRepository
+                .findByUsername(authentication.getName())
+                .orElseThrow(() ->
+                        new IllegalStateException("Authenticated account was not found.")
+                );
+
+        Integer customerId = account.getCustomer() == null ? null : account.getCustomer().getCustomerId();
+
+        return new AuthResponse("Authenticated successfully", account.getUsername(), customerId);
     }
 }

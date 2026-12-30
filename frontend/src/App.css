@@ -1,0 +1,7 @@
+.cart-summary {padding: 1rem; background-color: #f8f9fa; border-radius: 8px;}
+
+.cart-summary p {display: flex; justify-content: space-between; gap: 1rem;}
+
+.cart-summary h4 {display: flex; justify-content: space-between; gap: 1rem;}
+
+.product-card .card-footer {padding: 1rem;}
